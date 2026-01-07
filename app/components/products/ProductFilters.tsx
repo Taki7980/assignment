@@ -1,5 +1,4 @@
 import { FormControl, InputLabel, Select, MenuItem } from '@mui/material';
-import { memo } from 'react';
 import { FilterList as FilterIcon } from '@mui/icons-material';
 
 interface ProductFiltersProps {
@@ -8,11 +7,11 @@ interface ProductFiltersProps {
   onCategoryChange: (category: string) => void;
 }
 
-const ProductFilters = memo(({
+function ProductFilters({
   categories,
   selectedCategory,
   onCategoryChange
-}: ProductFiltersProps) => {
+}: ProductFiltersProps) {
   return (
     <div className="mb-6 animate-fade-in">
       <div className="flex items-center gap-2 mb-2">
@@ -51,7 +50,7 @@ const ProductFilters = memo(({
       </FormControl>
     </div>
   );
-});
+}
 
 ProductFilters.displayName = 'ProductFilters';
 

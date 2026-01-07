@@ -1,6 +1,6 @@
 import { TextField } from '@mui/material';
-import { memo } from 'react';
 import { Search as SearchIcon } from '@mui/icons-material';
+// TODO: extract this to a util function
 
 interface SearchBarProps {
   value: string;
@@ -8,7 +8,7 @@ interface SearchBarProps {
   placeholder?: string;
 }
 
-const SearchBar = memo(({ value, onChange, placeholder = 'Search...' }: SearchBarProps) => {
+function SearchBar({ value, onChange, placeholder = 'Search...' }: SearchBarProps) {
   return (
     <div className="mb-6 animate-fade-in">
       <div className="relative">
@@ -42,7 +42,7 @@ const SearchBar = memo(({ value, onChange, placeholder = 'Search...' }: SearchBa
       </div>
     </div>
   );
-});
+}
 
 SearchBar.displayName = 'SearchBar';
 

@@ -18,6 +18,7 @@ export default function ProductDetailPage() {
     if (productId) {
       fetchProductById(productId);
     }
+    // FIXME: this could be cleaner
   }, [productId, fetchProductById]);
 
   useEffect(() => {

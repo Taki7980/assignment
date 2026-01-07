@@ -1,13 +1,13 @@
 import { Rating, Chip } from '@mui/material';
 import { Product } from '@/app/types/product';
-import { memo } from 'react';
+// TODO: maybe add debounce here later
 
 interface ProductCardProps {
   product: Product;
   onClick?: () => void;
 }
 
-const ProductCard = memo(({ product, onClick }: ProductCardProps) => {
+const ProductCard = ({ product, onClick }: ProductCardProps) => {
   return (
     <div
       onClick={onClick}
@@ -74,7 +74,7 @@ const ProductCard = memo(({ product, onClick }: ProductCardProps) => {
       </div>
     </div>
   );
-});
+};
 
 ProductCard.displayName = 'ProductCard';
 

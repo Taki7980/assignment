@@ -1,6 +1,5 @@
 import { Avatar } from '@mui/material';
 import { User } from '@/app/types/user';
-import { memo } from 'react';
 import { Email as EmailIcon, Phone as PhoneIcon, Business as BusinessIcon } from '@mui/icons-material';
 
 interface UserCardProps {
@@ -8,11 +7,12 @@ interface UserCardProps {
   onClick?: () => void;
 }
 
-const UserCard = memo(({ user, onClick }: UserCardProps) => {
+export default function UserCard({ user, onClick }: UserCardProps) {
   return (
     <div
       onClick={onClick}
       className="group bg-white rounded-2xl p-6 shadow-soft hover:shadow-strong transition-all duration-300 transform hover:scale-[1.02] cursor-pointer border border-gray-100 animate-fade-in"
+      style={{ marginBottom: '16px' }}
     >
       <div className="flex items-start gap-3 sm:gap-4">
         {/* Avatar */}
@@ -70,8 +70,4 @@ const UserCard = memo(({ user, onClick }: UserCardProps) => {
       </div>
     </div>
   );
-});
-
-UserCard.displayName = 'UserCard';
-
-export default UserCard;
+}

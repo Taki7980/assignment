@@ -31,8 +31,7 @@ interface ProductsState {
   fetchProductById: (id: number) => Promise<void>;
 }
 
-const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
-
+const CACHE_TTL = 5 * 60 * 1000; // cache for 5min
 
 export const useProductsStore = create<ProductsState>((set, get) => ({
   products: [],
@@ -54,34 +53,37 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
 
     set({ isLoading: true, error: null });
     try {
-      const response = await fetch(
+      const res = await fetch(
         `https://dummyjson.com/products?limit=${limit}&skip=${skip}`
       );
-      const data = await response.json();
+      const prodData = await res.json();
+      console.log('Debug:', prodData);
 
       set((state) => ({
-        cache: { ...state.cache, [cacheKey]: { data, timestamp: Date.now() } },
-        products: data.products,
-        total: data.total,
+        cache: { ...state.cache, [cacheKey]: { data: prodData, timestamp: Date.now() } },
+        products: prodData.products,
+        total: prodData.total,
         isLoading: false,
       }));
     } catch (error) {
       set({
-        error: error instanceof Error ? error.message : 'Failed to fetch products',
+        error: error instanceof Error ? error.message : 'Error fetching products',
         isLoading: false,
       });
     }
   },
 
   searchProducts: async (query: string) => {
-    if (!query.trim()) return;
+    if (!query.trim()) {
+      return;
+    }
 
     set({ isLoading: true, error: null });
     try {
-      const response = await fetch(
+      const res = await fetch(
         `https://dummyjson.com/products/search?q=${encodeURIComponent(query)}`
       );
-      const data = await response.json();
+      const data = await res.json();
 
       set({
         products: data.products,
@@ -90,7 +92,7 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
       });
     } catch (error) {
       set({
-        error: error instanceof Error ? error.message : 'Failed to search products',
+        error: error instanceof Error ? error.message : 'Error searching products',
         isLoading: false,
       });
     }
@@ -107,10 +109,10 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
 
     set({ isLoading: true, error: null });
     try {
-      const response = await fetch(
+      const res = await fetch(
         `https://dummyjson.com/products/category/${category}`
       );
-      const data = await response.json();
+      const data = await res.json();
 
       set((state) => ({
         cache: { ...state.cache, [cacheKey]: { data, timestamp: Date.now() } },
@@ -120,7 +122,7 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
       }));
     } catch (error) {
       set({
-        error: error instanceof Error ? error.message : 'Failed to fetch category',
+        error: error instanceof Error ? error.message : 'Error fetching category',
         isLoading: false,
       });
     }
@@ -128,20 +130,18 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
 
   fetchCategories: async () => {
     try {
-      const response = await fetch('https://dummyjson.com/products/categories');
-      const categories = await response.json();
-      // Handle both array of strings and array of objects with {slug, name, url}
+      const res = await fetch('https://dummyjson.com/products/categories');
+      const categories = await res.json();
       let categoryNames: string[] = [];
       if (Array.isArray(categories)) {
         categoryNames = categories.map((cat) => 
           typeof cat === 'string' ? cat : (cat.name || cat.slug || String(cat))
         );
       }
-      // Ensure categories are unique and filter out any duplicates
       const uniqueCategories = [...new Set(categoryNames)];
       set({ categories: uniqueCategories });
     } catch (error) {
-      console.error('Failed to fetch categories:', error);
+      console.error('Error fetching categories:', error);
     }
   },
 
@@ -156,8 +156,8 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
 
     set({ isLoading: true, error: null });
     try {
-      const response = await fetch(`https://dummyjson.com/products/${id}`);
-      const data = await response.json();
+      const res = await fetch(`https://dummyjson.com/products/${id}`);
+      const data = await res.json();
 
       set((state) => ({
         cache: { ...state.cache, [cacheKey]: { data, timestamp: Date.now() } },
@@ -166,9 +166,10 @@ export const useProductsStore = create<ProductsState>((set, get) => ({
       }));
     } catch (error) {
       set({
-        error: error instanceof Error ? error.message : 'Failed to fetch product',
+        error: error instanceof Error ? error.message : 'Error fetching product',
         isLoading: false,
       });
     }
   },
 }));
+

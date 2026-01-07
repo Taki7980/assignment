@@ -26,6 +26,7 @@ export default function UserDetailPage() {
       fetchUserById(userId);
     }
   }, [userId, fetchUserById]);
+  // TODO: add loading state for better UX
 
   if (isLoading || !currentUser) {
     return <LoadingSpinner />;

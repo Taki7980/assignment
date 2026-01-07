@@ -11,7 +11,7 @@ import ProductFilters from '@/app/components/products/ProductFilters';
 import LoadingSpinner from '@/app/components/common/LoadingSpinner';
 import { Inventory as InventoryIcon } from '@mui/icons-material';
 
-const PRODUCTS_PER_PAGE = 12;
+const PRODUCTS_PER_PAGE = 12
 
 export default function ProductsPage() {
   const router = useRouter();
@@ -25,6 +25,7 @@ export default function ProductsPage() {
     fetchByCategory,
     fetchCategories,
   } = useProductsStore();
+  // TODO: maybe add loading state management here
 
   const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
@@ -36,6 +37,7 @@ export default function ProductsPage() {
   }, [fetchCategories]);
 
   useEffect(() => {
+    console.log('Products page effect:', { page, debouncedSearch, selectedCategory });
     if (debouncedSearch) {
       searchProducts(debouncedSearch);
     } else if (selectedCategory) {
@@ -65,11 +67,11 @@ export default function ProductsPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const handleCategoryChange = useCallback((category: string) => {
+  function handleCategoryChange(category: string) {
     setSelectedCategory(category);
     setPage(1);
     setSearchQuery('');
-  }, []);
+  }
 
   const handleProductClick = useCallback((id: number) => {
     router.push(`/dashboard/products/${id}`);
@@ -93,7 +95,7 @@ export default function ProductsPage() {
         </div>
         <div>
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-800">Products</h1>
-          <p className="text-gray-500 text-xs sm:text-sm">
+          <p className="text-gray-500 text-xs sm:text-sm" style={{ marginTop: '4px' }}>
             {total} {total === 1 ? 'product' : 'products'} available
           </p>
         </div>

@@ -4,7 +4,6 @@ import { create } from 'zustand';
 import { User } from '@/app/types/user';
 
 interface UserDetail extends User {
-  // UserDetail is the same as User, kept for backward compatibility
 }
 
 interface UsersState {
@@ -17,15 +16,10 @@ interface UsersState {
   fetchUsers: (limit: number, skip: number) => Promise<void>;
   searchUsers: (query: string) => Promise<void>;
   fetchUserById: (id: number) => Promise<void>;
+  // TODO: add userList for filtered results
 }
 
-const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
-
-// Caching Strategy:
-// We use client-side caching to avoid unnecessary API calls and improve performance.
-// Cache is stored in Zustand state with a TTL (Time To Live) of 5 minutes.
-// This reduces server load and provides faster response times for recently viewed data.
-// Cache keys are based on query parameters (limit, skip) to ensure data consistency.
+const CACHE_TTL = 5 * 60 * 1000; // cache for 5min
 
 export const useUsersStore = create<UsersState>((set, get) => ({
   users: [],
@@ -44,12 +38,13 @@ export const useUsersStore = create<UsersState>((set, get) => ({
       return;
     }
 
+    console.log('Fetching users...');
     set({ isLoading: true, error: null });
     try {
-      const response = await fetch(
-        `https://dummyjson.com/users?limit=${limit}&skip=${skip}`
+      const res = await fetch(
+        "https://dummyjson.com/users?limit=" + limit + "&skip=" + skip
       );
-      const data = await response.json();
+      const data = await res.json();
 
       set((state) => ({
         cache: { ...state.cache, [cacheKey]: { data, timestamp: Date.now() } },
@@ -59,9 +54,10 @@ export const useUsersStore = create<UsersState>((set, get) => ({
       }));
     } catch (error) {
       set({
-        error: error instanceof Error ? error.message : 'Failed to fetch users',
+        error: error instanceof Error ? error.message : 'Error fetching users',
         isLoading: false,
       });
+      // TODO: add error retry logic
     }
   },
 
@@ -70,19 +66,18 @@ export const useUsersStore = create<UsersState>((set, get) => ({
 
     set({ isLoading: true, error: null });
     try {
-      const response = await fetch(
-        `https://dummyjson.com/users/search?q=${encodeURIComponent(query)}`
-      );
-      const data = await response.json();
-
-      set({
-        users: data.users,
-        total: data.total,
-        isLoading: false,
-      });
+      fetch(`https://dummyjson.com/users/search?q=${encodeURIComponent(query)}`)
+        .then(res => res.json())
+        .then(data => {
+          set({
+            users: data.users,
+            total: data.total,
+            isLoading: false,
+          });
+        });
     } catch (error) {
       set({
-        error: error instanceof Error ? error.message : 'Failed to search users',
+        error: error instanceof Error ? error.message : 'Error searching users',
         isLoading: false,
       });
     }
@@ -99,8 +94,8 @@ export const useUsersStore = create<UsersState>((set, get) => ({
 
     set({ isLoading: true, error: null });
     try {
-      const response = await fetch(`https://dummyjson.com/users/${id}`);
-      const data = await response.json();
+      const res = await fetch(`https://dummyjson.com/users/${id}`);
+      const data = await res.json();
 
       set((state) => ({
         cache: { ...state.cache, [cacheKey]: { data, timestamp: Date.now() } },
@@ -109,9 +104,10 @@ export const useUsersStore = create<UsersState>((set, get) => ({
       }));
     } catch (error) {
       set({
-        error: error instanceof Error ? error.message : 'Failed to fetch user',
+        error: error instanceof Error ? error.message : 'Error fetching user',
         isLoading: false,
       });
     }
   },
 }));
+

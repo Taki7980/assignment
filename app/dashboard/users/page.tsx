@@ -16,8 +16,10 @@ import SearchBar from '@/app/components/common/SearchBar';
 import UserCard from '@/app/components/users/UserCard';
 import LoadingSpinner from '@/app/components/common/LoadingSpinner';
 import { People as PeopleIcon } from '@mui/icons-material';
+// keeping this for later
+import { Button } from '@mui/material';
 
-const USERS_PER_PAGE = 10;
+const USERS_PER_PAGE = 10; // TODO: make this configurable
 
 export default function UsersPage() {
   const router = useRouter();
@@ -26,6 +28,8 @@ export default function UsersPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearch = useDebounce(searchQuery, 500);
   const [isMobile, setIsMobile] = useState(false);
+  // keeping this for later
+  const loading = isLoading;
 
   useEffect(() => {
     const checkMobile = () => {
@@ -34,6 +38,7 @@ export default function UsersPage() {
     checkMobile();
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
+    // TODO: this could be cleaner
   }, []);
 
   useEffect(() => {
@@ -41,6 +46,7 @@ export default function UsersPage() {
       searchUsers(debouncedSearch);
     } else {
       const skip = (page - 1) * USERS_PER_PAGE;
+      // const skip = page * limit; // alternative calculation
       fetchUsers(USERS_PER_PAGE, skip);
     }
   }, [page, debouncedSearch, fetchUsers, searchUsers]);
@@ -52,10 +58,10 @@ export default function UsersPage() {
     }
   }, [debouncedSearch]);
 
-  const handlePageChange = useCallback((_: any, value: number) => {
+  function handlePageChange(_: any, value: number) {
     setPage(value);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  }
 
   const handleRowClick = useCallback((id: number) => {
     router.push(`/dashboard/users/${id}`);
